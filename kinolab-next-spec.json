@@ -1,0 +1,337 @@
+{
+  "project": {
+    "name": "KinoLab Next",
+    "version": "0.1.0-spec",
+    "status": "approved_master_specification",
+    "created_date": "2026-12-03",
+    "domain": "LEIDSA Super Kino TV",
+    "timezone": "America/Santo_Domingo",
+    "scientific_principle": "Super Kino TV is a random draw. Historical fit or favorable streaks do not prove predictive power. All modifications must be validated strictly out-of-sample against a uniform random benchmark.",
+    "legacy_preservation": {
+      "do_not_overwrite": [
+        "KinoLab Original",
+        "KinoLab Adaptativo",
+        "KinoLab Evolutivo"
+      ],
+      "migration_capabilities": [
+        "import_json_csv",
+        "merge_backups",
+        "deduplicate_draws",
+        "export_json_csv"
+      ]
+    }
+  },
+  "historical_universes": {
+    "strict_period_isolation": true,
+    "allow_editable_effective_dates": true,
+    "periods": [
+      {
+        "id": "univ_80",
+        "ball_count": 80,
+        "min_number": 1,
+        "max_number": 80,
+        "drawn_count": 20,
+        "pick_count": 10,
+        "expected_random_hits": 2.5,
+        "effective_from": "1900-01-01",
+        "effective_to": "2026-09-14",
+        "status": "historical"
+      },
+      {
+        "id": "univ_84",
+        "ball_count": 84,
+        "min_number": 1,
+        "max_number": 84,
+        "drawn_count": 20,
+        "pick_count": 10,
+        "expected_random_hits": 2.381,
+        "effective_from": "2026-09-15",
+        "effective_to": null,
+        "status": "active_editable_reference",
+        "note": "Initial reference date (2026-09-15); editable upon official verification."
+      }
+    ]
+  },
+  "prediction_architecture": {
+    "architecture_type": "B_independent_models_plus_ensemble",
+    "generation_option": "C_individual_and_combined",
+    "numbers_per_play": 10,
+    "freeze_predictions_before_draw": true,
+    "immutability_policy": "Frozen predictions cannot be altered or deleted retroactively.",
+    "traceability_fields": [
+      "prediction_id",
+      "generated_at",
+      "target_draw_date",
+      "universe_id",
+      "model_id",
+      "model_version",
+      "model_stage",
+      "historical_draws_used_count",
+      "parameters_snapshot",
+      "selected_numbers",
+      "evaluation_result"
+    ],
+    "independent_models": [
+      {
+        "id": "M1_frequencies",
+        "name": "Frecuencias Multiventana",
+        "plays_per_draw": 1,
+        "default_params": {
+          "short_window": 15,
+          "medium_window": 50,
+          "long_window": "all_active_universe",
+          "weights": [
+            0.4,
+            0.35,
+            0.25
+          ]
+        }
+      },
+      {
+        "id": "M2_recency",
+        "name": "Recencia y Brechas (Gap Analysis)",
+        "plays_per_draw": 1,
+        "default_params": {
+          "metric": "draws_since_last_appearance_vs_mean_gap",
+          "decay_factor": 0.95
+        }
+      },
+      {
+        "id": "M3_cooccurrence",
+        "name": "Parejas y Grupos (Coocurrencias)",
+        "plays_per_draw": 1,
+        "default_params": {
+          "pair_window": 100,
+          "min_support": 0.05,
+          "cluster_mode": "connected_high_affinity"
+        }
+      },
+      {
+        "id": "M4_hot_cold",
+        "name": "Calientes, Tibios y Fríos",
+        "plays_per_draw": 1,
+        "default_params": {
+          "window": 40,
+          "z_score_hot_threshold": 1.0,
+          "z_score_cold_threshold": -1.0,
+          "mix_ratio": {
+            "hot": 4,
+            "warm": 4,
+            "cold": 2
+          }
+        }
+      },
+      {
+        "id": "M5_statistical_distribution",
+        "name": "Distribución Estadística Estructural",
+        "plays_per_draw": 1,
+        "default_params": {
+          "enforce_parity_balance": true,
+          "enforce_decade_spread": true,
+          "sum_percentile_range": [
+            0.2,
+            0.8
+          ]
+        }
+      },
+      {
+        "id": "M6_diversification",
+        "name": "Diversificación y Cobertura",
+        "plays_per_draw": 1,
+        "default_params": {
+          "lookback_predictions": 5,
+          "max_overlap_with_previous": 3
+        }
+      }
+    ],
+    "benchmark_model": {
+      "id": "M0_random_control",
+      "name": "Jugada de Control (Azar Uniforme)",
+      "plays_per_draw": 1,
+      "purpose": "Scientific baseline to measure true lift over pure chance."
+    },
+    "ensemble_model": {
+      "id": "ME_combined",
+      "name": "Modelo Combinado",
+      "plays_per_draw": 3,
+      "strategies": [
+        {
+          "play_index": 1,
+          "code": "COMB_A_CONSENSUS",
+          "name": "Consenso Ponderado",
+          "description": "Top 10 numbers ranked by out-of-sample performance-weighted scores across M1-M6."
+        },
+        {
+          "play_index": 2,
+          "code": "COMB_B_BALANCED",
+          "name": "Balance Estructural",
+          "description": "High-scoring weighted selection constrained by structural parity, low/high, and decade distribution."
+        },
+        {
+          "play_index": 3,
+          "code": "COMB_C_EXPLORATION",
+          "name": "Exploración Controlada",
+          "description": "High-potential combination penalizing overlap with COMB_A_CONSENSUS to diversify coverage."
+        }
+      ]
+    }
+  },
+  "experimental_autonomy": {
+    "autonomy_level": 3,
+    "capabilities": [
+      "update_statistics_post_draw",
+      "controlled_weight_adjustment",
+      "parallel_experimental_variants",
+      "out_of_sample_validation",
+      "automated_promotion_or_rollback",
+      "full_experiment_audit_log"
+    ],
+    "promotion_criteria": {
+      "min_out_of_sample_draws": 30,
+      "require_same_universe": true,
+      "must_beat_stable_version": true,
+      "must_beat_random_control": true,
+      "min_average_hits_lift": 0.25,
+      "max_allowed_variance_increase_pct": 15.0
+    },
+    "safeguards": {
+      "protect_historical_draws": true,
+      "protect_frozen_predictions": true,
+      "no_silent_irreversible_changes": true
+    }
+  },
+  "automation_and_scraping": {
+    "execution_environment": "cloud_scheduled_worker_independent_of_client",
+    "schedule": {
+      "default_start_time_local": "21:30",
+      "configurable_by_day_of_week": true,
+      "known_draw_schedule_reference": {
+        "monday_to_saturday": "21:00",
+        "sunday": "16:00",
+        "verification_required": true
+      },
+      "retry_policy": {
+        "max_retries": 6,
+        "retry_interval_minutes": 15,
+        "notify_user_on_failure": true
+      }
+    },
+    "validation_rules": {
+      "exact_numbers_count": 20,
+      "no_duplicates": true,
+      "within_active_universe_range": true,
+      "no_duplicate_draw_date": true,
+      "no_partial_inference": true,
+      "store_source_evidence": true
+    },
+    "daily_pipeline_steps": [
+      "1_fetch_official_leidsa_result",
+      "2_validate_draw_integrity_and_universe",
+      "3_persist_official_draw",
+      "4_evaluate_frozen_predictions",
+      "5_update_statistics_and_run_level3_experiments",
+      "6_generate_and_freeze_next_predictions",
+      "7_publish_in_app_and_email_daily_report"
+    ]
+  },
+  "ui_and_modules": {
+    "responsive_targets": [
+      "desktop_laptop_sidebar_layout",
+      "mobile_touch_bottom_nav_layout"
+    ],
+    "shared_backend": true,
+    "modules": [
+      {
+        "id": "dashboard",
+        "name": "Inicio / Panel de Control",
+        "widgets": [
+          "latest_draw",
+          "next_predictions_summary",
+          "control_play_comparison",
+          "total_draws_analyzed",
+          "historical_performance",
+          "recent_hits",
+          "autonomy_learning_status",
+          "cloud_worker_health"
+        ]
+      },
+      {
+        "id": "draws_registry",
+        "name": "Registro de Sorteos",
+        "features": [
+          "draw_history_table",
+          "universe_filter",
+          "duplicate_validation",
+          "audited_manual_contingency_entry"
+        ]
+      },
+      {
+        "id": "prediction_lab",
+        "name": "Laboratorio de Predicciones",
+        "features": [
+          "independent_model_cards",
+          "three_combined_plays_panel",
+          "methodology_and_version_badges",
+          "frozen_prediction_lock_status"
+        ]
+      },
+      {
+        "id": "evaluation_learning",
+        "name": "Evaluación y Aprendizaje",
+        "features": [
+          "visual_hit_highlighter",
+          "per_model_accuracy_charts",
+          "stable_vs_experimental_comparison",
+          "backtesting_runner",
+          "promotion_rollback_audit_log"
+        ]
+      },
+      {
+        "id": "statistics_center",
+        "name": "Centro Estadístico",
+        "features": [
+          "frequency_heatmaps",
+          "recency_gap_tables",
+          "cooccurrence_matrix",
+          "structural_distributions",
+          "strict_universe_period_selector"
+        ]
+      },
+      {
+        "id": "admin_security",
+        "name": "Administración y Seguridad",
+        "features": [
+          "universe_dates_config",
+          "scraping_schedule_and_retries_config",
+          "email_notification_settings",
+          "legacy_data_importer_json_csv",
+          "backup_and_restore",
+          "integrity_and_audit_logs"
+        ]
+      }
+    ]
+  },
+  "notifications": {
+    "channels": [
+      "in_app_operations_center",
+      "daily_email_summary"
+    ],
+    "daily_report_contents": [
+      "registered_draw_or_failure_reason",
+      "frozen_predictions_evaluation_and_hits",
+      "model_by_model_performance",
+      "active_experiments_status",
+      "promoted_or_reverted_changes"
+    ]
+  },
+  "database_schema_tables": [
+    "universos_config",
+    "sorteos_oficiales",
+    "modelos_versiones",
+    "predicciones_congeladas",
+    "evaluaciones_resultados",
+    "experimentos_log",
+    "ejecuciones_worker",
+    "auditoria_manual"
+  ]
+}
