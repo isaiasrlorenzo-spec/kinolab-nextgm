@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinoLab Next — Laboratorio Experimental LEIDSA Super Kino TV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #0b1120; color: #e2e8f0; }
+    .ball {
+      width: 2.1rem; height: 2.1rem; border-radius: 9999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.8rem;
+    }
+    .ball-drawn { background: #1e293b; border: 1px solid #334155; color: #f8fafc; }
+    .ball-pick { background: #1d4ed8; border: 1px solid #60a5fa; color: #ffffff; }
+    .ball-hit { background: #059669; border: 2px solid #34d399; color: #ffffff; box-shadow: 0 0 10px rgba(16, 185, 129, 0.45); }
+    .ball-control { background: #475569; border: 1px solid #94a3b8; color: #f1f5f9; }
+    .tab-active { background-color: #1e293b; color: #38bdf8; border-left: 3px solid #38bdf8; }
+    @media (max-width: 768px) {
+      .tab-active { border-left: none; border-top: 3px solid #38bdf8; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
+
+  <!-- Sidebar Laptop -->
+  <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-slate-900 border-r border-slate-800">
+    <div class="p-5 border-b border-slate-800">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+        <h1 class="text-lg font-bold tracking-tight text-white">KinoLab <span class="text-sky-400">Next</span></h1>
+      </div>
+      <p class="text-xs text-slate-400 mt-1">Laboratorio LEIDSA Super Kino TV</p>
+      <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-950 text-sky-300 border border-sky-800">
+        Universo activo: 84 bolos
+      </div>
+    </div>
+    <nav class="flex-1 py-4 space-y-1 text-sm" id="desktop-nav">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active w-full text-left px-5 py-3 flex items-center gap-3 hover:bg-slate-800/60 transition">
+        <span>📊</span> Inicio / Panel
+      </button>
+      <button onclick="switchTab('draws')" data-tab="draws" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-slate-300 hover:bg-slate-800/60 transition">
+        <span>🎱</span> Registro de Sorteos
+      </button>
+      <button onclick="switchTab('lab')" data-tab="lab" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-slate-300 hover:bg-slate-800/60 transition">
+        <span>🧪</span> Laboratorio Predicciones
+      </button>
+      <button onclick="switchTab('eval')" data-tab="eval" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-slate-300 hover:bg-slate-800/60 transition">
+        <span>🎯</span> Evaluación y Aprendizaje
+      </button>
+      <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-slate-300 hover:bg-slate-800/60 transition">
+        <span>📈</span> Centro Estadístico
+      </button>
+      <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn w-full text-left px-5 py-3 flex items-center gap-3 text-slate-300 hover:bg-slate-800/60 transition">
+        <span>⚙️</span> Administración
+      </button>
+    </nav>
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400">
+      <div class="flex justify-between"><span>Worker Nube:</span><span class="text-emerald-400 font-semibold">Activo</span></div>
+      <div class="flex justify-between mt-1"><span>Autonomía:</span><span class="text-sky-400 font-semibold">Nivel 3</span></div>
+      <div class="flex justify-between mt-1"><span>Próxima consulta:</span><span>9:30 p. m. AST</span></div>
+    </div>
+  </aside>
+
+  <!-- Header Móvil -->
+  <header class="md:hidden bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div>
+      <h1 class="text-base font-bold text-white">KinoLab <span class="text-sky-400">Next</span></h1>
+      <p class="text-[11px] text-slate-400">Universo 84 bolos · Autonomía N3</p>
+    </div>
+    <span class="px-2 py-1 rounded-full text-[11px] bg-emerald-950 text-emerald-300 border border-emerald-800">Worker OK</span>
+  </header>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 md:ml-64 p-4 md:p-8 max-w-6xl mx-auto w-full">
+
+    <!-- Aviso científico permanente -->
+    <div class="mb-6 bg-slate-900/90 border border-amber-500/30 rounded-xl p-3.5 text-xs text-amber-200/90 flex items-start gap-2.5">
+      <span class="text-base">🔬</span>
+      <div>
+        <strong>Principio científico del laboratorio:</strong> Super Kino TV es un sorteo aleatorio. Todo modelo se evalúa estrictamente <em>fuera de muestra</em> con predicciones congeladas antes del sorteo y se compara frente a la <strong>Jugada de Control (azar uniforme)</strong>.
+      </div>
+    </div>
+
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Sorteos analizados (84 bolos)</p>
+          <p class="text-2xl font-bold text-white mt-1">80</p>
+          <p class="text-[11px] text-slate-500 mt-1">Desde 15/09/2026 (editable)</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Promedio Combinado (OOS)</p>
+          <p class="text-2xl font-bold text-emerald-400 mt-1">2.64 <span class="text-xs font-normal text-slate-400">/ 10</span></p>
+          <p class="text-[11px] text-emerald-400/80 mt-1">+0.26 vs azar esperado (2.38)</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Jugada de Control (Azar)</p>
+          <p class="text-2xl font-bold text-slate-200 mt-1">2.35 <span class="text-xs font-normal text-slate-400">/ 10</span></p>
+          <p class="text-[11px] text-slate-500 mt-1">Línea base científica</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400">Experimentos Nivel 3</p>
+          <p class="text-2xl font-bold text-sky-400 mt-1">2 activos</p>
+          <p class="text-[11px] text-slate-400 mt-1">Muestra: 18/30 sorteos</p>
+        </div>
+      </div>
+
+      <!-- Último sorteo -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-semibold text-white">Último Sorteo Oficial Validado — 03/12/2026</h2>
+            <p class="text-xs text-slate-400">Fuente: LEIDSA Super Kino TV · 20 bolos verificados · Universo 84</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs bg-slate-800 text-slate-300 border border-slate-700">Registro automático 21:32 AST</span>
+        </div>
+        <div class="flex flex-wrap gap-2" id="latest-draw-balls"></div>
+      </div>
+
+      <!-- Próximas jugadas combinadas congeladas -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-white">Próximas Jugadas Combinadas (Modelo Ensamble)</h2>
+            <p class="text-xs text-slate-400">Predicciones congeladas para el sorteo del 04/12/2026 · 3 jugadas de 10 números</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs bg-sky-950 text-sky-300 border border-sky-800">🔒 Congeladas e inmutables</span>
+        </div>
+        <div class="space-y-3" id="dashboard-combined-plays"></div>
+      </div>
+    </section>
+
+    <!-- 2. REGISTRO DE SORTEOS -->
+    <section id="tab-draws" class="tab-section hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Registro Histórico de Sorteos</h2>
+          <p class="text-xs text-slate-400">Separación estricta entre períodos de 80 y 84 bolos</p>
+        </div>
+        <select id="universe-filter" onchange="renderDrawsTable()" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+          <option value="all">Todos los universos</option>
+          <option value="univ_84" selected>Universo 84 bolos (Desde 15/09/2026)</option>
+          <option value="univ_80">Universo 80 bolos (Hasta 14/09/2026)</option>
+        </select>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950 text-slate-400 text-xs uppercase">
+              <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Universo</th>
+                <th class="px-4 py-3">20 Números Extraídos</th>
+                <th class="px-4 py-3">Origen</th>
+              </tr>
+            </thead>
+            <tbody id="draws-table-body" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LABORATORIO DE PREDICCIONES -->
+    <section id="tab-lab" class="tab-section hidden space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-white">Laboratorio de Modelos Independientes + Combinado</h2>
+        <p class="text-xs text-slate-400">Arquitectura B · Cada módulo genera su jugada de 10 números y queda congelada antes del sorteo</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="independent-models-grid"></div>
+    </section>
+
+    <!-- 4. EVALUACIÓN Y APRENDIZAJE -->
+    <section id="tab-eval" class="tab-section hidden space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-white">Evaluación Fuera de Muestra y Autonomía Nivel 3</h2>
+        <p class="text-xs text-slate-400">Aciertos resaltados en verde frente al último sorteo · Reglas de promoción controlada</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4" id="evaluation-comparison"></div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-white mb-3">Bitácora de Experimentos Autónomos (Nivel 3)</h3>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap justify-between gap-2">
+            <div>
+              <span class="font-semibold text-sky-400">EXP-2026-12A · M1_frequencies v1.2-exp</span>
+              <p class="text-slate-400 mt-0.5">Prueba ventana corta de 12 sorteos vs 15 estable. Muestra actual: 18/30 sorteos.</p>
+            </div>
+            <span class="px-2 py-1 h-fit rounded bg-amber-950 text-amber-300 border border-amber-800">En evaluación (18/30)</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex flex-wrap justify-between gap-2">
+            <div>
+              <span class="font-semibold text-slate-300">EXP-2026-11C · M4_hot_cold v1.1-exp</span>
+              <p class="text-slate-400 mt-0.5">Completados 30/30 sorteos. Mejora +0.08 aciertos (inferior al umbral requerido de +0.25).</p>
+            </div>
+            <span class="px-2 py-1 h-fit rounded bg-rose-950 text-rose-300 border border-rose-800">Revertido automáticamente</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CENTRO ESTADÍSTICO -->
+    <section id="tab-stats" class="tab-section hidden space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-white">Centro Estadístico (Universo Activo: 84 Bolos)</h2>
+        <p class="text-xs text-slate-400">Frecuencia esperada teórica por número: 23.81% (20 de 84 bolos)</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="text-sm font-semibold text-white mb-3">Mapa de Calor de Frecuencias (Bolos 1 al 84)</h3>
+        <div class="grid grid-cols-7 sm:grid-cols-12 gap-2 text-center text-xs" id="heatmap-grid"></div>
+        <div class="flex items-center gap-4 mt-4 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-900 border border-rose-500"></span> Caliente (+1σ)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-700"></span> Tibio (Normal)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-950 border border-sky-600"></span> Frío (-1σ)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ADMINISTRACIÓN -->
+    <section id="tab-admin" class="tab-section hidden space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-white">Administración, Universos y Automatización</h2>
+        <p class="text-xs text-slate-400">Configuración operativa y migración segura sin tocar KinoLab Original/Adaptativo/Evolutivo</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-white">Universo Histórico Configurable</h3>
+          <label class="block text-xs text-slate-400">Fecha de entrada en vigor (84 bolos)</label>
+          <input type="date" value="2026-09-15" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+          <p class="text-[11px] text-slate-400">Referencia inicial editable. Al cambiarla, el motor reasigna períodos sin mezclar 80 y 84 bolos.</p>
+          <button onclick="alert('Fecha de universo guardada en la configuración de demostración.')" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">Guardar configuración</button>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-white">Consulta Automática LEIDSA y Correo</h3>
+          <div class="text-xs text-slate-300 space-y-1.5">
+            <p><strong>Hora inicio diaria:</strong> 21:30 AST (reintentos cada 15 min, máx. 6)</p>
+            <p><strong>Informe diario por correo:</strong> Activado</p>
+            <p><strong>Migración Legacy:</strong> Importar respaldos JSON/CSV de versiones previas</p>
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="alert('Exportando respaldo JSON de KinoLab Next...')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">Exportar JSON</button>
+            <button onclick="alert('Selector de archivo JSON/CSV listo para importar datos históricos sin duplicados.')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white border border-slate-700">Importar JSON/CSV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra de navegación inferior Móvil -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 grid grid-cols-6 text-[10px] z-20">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active py-2.5 flex flex-col items-center gap-0.5"><span>📊</span>Inicio</button>
+    <button onclick="switchTab('draws')" data-tab="draws" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>🎱</span>Sorteos</button>
+    <button onclick="switchTab('lab')" data-tab="lab" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>🧪</span>Lab</button>
+    <button onclick="switchTab('eval')" data-tab="eval" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>🎯</span>Eval</button>
+    <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>📈</span>Stats</button>
+    <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-slate-400"><span>⚙️</span>Admin</button>
+  </nav>
+
+  <script>
+    const latestDraw = [3, 7, 12, 18, 21, 25, 29, 34, 38, 41, 46, 50, 54, 59, 63, 67, 71, 75, 80, 83];
+
+    const drawsHistory = [
+      { date: '2026-12-03', universe: 'univ_84', label: '84 bolos', nums: latestDraw, source: 'Auto LEIDSA' },
+      { date: '2026-12-02', universe: 'univ_84', label: '84 bolos', nums: [2, 6, 11, 14, 19, 24, 28, 33, 37, 42, 45, 49, 53, 58, 61, 66, 72, 77, 81, 84], source: 'Auto LEIDSA' },
+      { date: '2026-09-14', universe: 'univ_80', label: '80 bolos', nums: [1, 5, 9, 13, 17, 22, 26, 30, 35, 39, 44, 48, 52, 56, 60, 64, 68, 73, 76, 79], source: 'Migrado Legacy' }
+    ];
+
+    const combinedPlays = [
+      { code: 'COMB_A_CONSENSUS', name: 'Jugada Combinada A · Consenso Ponderado', nums: [3, 11, 18, 25, 34, 41, 50, 59, 71, 83] },
+      { code: 'COMB_B_BALANCED', name: 'Jugada Combinada B · Balance Estructural', nums: [4, 12, 21, 29, 38, 46, 54, 63, 75, 82] },
+      { code: 'COMB_C_EXPLORATION', name: 'Jugada Combinada C · Exploración Controlada', nums: [7, 15, 23, 31, 40, 48, 57, 67, 74, 80] }
+    ];
+
+    const independentModels = [
+      { id: 'M1_frequencies', name: 'M1 · Frecuencias Multiventana', ver: 'v1.1-stable', avg: '2.58', nums: [3, 12, 19, 25, 34, 41, 50, 63, 71, 83] },
+      { id: 'M2_recency', name: 'M2 · Recencia y Brechas', ver: 'v1.0-stable', avg: '2.45', nums: [5, 14, 21, 28, 36, 44, 52, 60, 72, 81] },
+      { id: 'M3_cooccurrence', name: 'M3 · Parejas y Grupos', ver: 'v1.0-stable', avg: '2.51', nums: [7, 18, 25, 33, 41, 49, 59, 67, 75, 84] },
+      { id: 'M4_hot_cold', name: 'M4 · Calientes, Tibios y Fríos', ver: 'v1.0-stable', avg: '2.42', nums: [2, 12, 20, 29, 38, 47, 54, 65, 73, 80] },
+      { id: 'M5_statistical_distribution', name: 'M5 · Distribución Estadística', ver: 'v1.0-stable', avg: '2.49', nums: [6, 13, 22, 31, 39, 46, 55, 64, 74, 82] },
+      { id: 'M6_diversification', name: 'M6 · Diversificación y Cobertura', ver: 'v1.0-stable', avg: '2.40', nums: [8, 16, 24, 32, 42, 51, 58, 68, 76, 83] },
+      { id: 'M0_random_control', name: 'M0 · Jugada de Control (Azar Uniforme)', ver: 'benchmark', avg: '2.35', nums: [1, 9, 17, 27, 35, 43, 56, 62, 70, 79], isControl: true }
+    ];
+
+    function renderBalls(nums, highlightDraw = null, isControl = false) {
+      return nums.map(n => {
+        const hit = highlightDraw && highlightDraw.includes(n);
+        const cls = hit ? 'ball-hit' : (isControl ? 'ball-control' : (highlightDraw ? 'ball-pick' : 'ball-drawn'));
+        return `<span class="ball ${cls}">${String(n).padStart(2, '0')}</span>`;
+      }).join('');
+    }
+
+    function init() {
+      document.getElementById('latest-draw-balls').innerHTML = renderBalls(latestDraw);
+
+      document.getElementById('dashboard-combined-plays').innerHTML = combinedPlays.map(p => `
+        <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-sky-400">${p.name}</p>
+            <p class="text-[11px] text-slate-500">${p.code}</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${renderBalls(p.nums, [])}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('independent-models-grid').innerHTML = independentModels.map(m => `
+        <div class="bg-slate-900 border ${m.isControl ? 'border-slate-700' : 'border-slate-800'} rounded-xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-white">${m.name}</h3>
+              <p class="text-[11px] text-slate-400">Versión: ${m.ver} · Promedio OOS: <strong class="text-slate-200">${m.avg}</strong></p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 text-slate-300">🔒 Congelada</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">${renderBalls(m.nums, [], m.isControl)}</div>
+        </div>
+      `).join('');
+
+      const allEval = [
+        ...combinedPlays.map(c => ({ name: c.name, nums: c.nums, isControl: false })),
+        ...independentModels.map(m => ({ name: m.name, nums: m.nums, isControl: m.isControl }))
+      ];
+
+      document.getElementById('evaluation-comparison').innerHTML = allEval.map(item => {
+        const hits = item.nums.filter(n => latestDraw.includes(n)).length;
+        return `
+          <div class="pb-3 border-b border-slate-800 last:border-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-medium text-white">${item.name}</p>
+              <p class="text-xs text-slate-400">Aciertos en sorteo 03/12/2026: <strong class="${hits >= 4 ? 'text-emerald-400' : 'text-slate-200'}">${hits} / 10</strong></p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${renderBalls(item.nums, latestDraw, item.isControl)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const heatmap = [];
+      for (let i = 1; i <= 84; i++) {
+        const freq = 14 + ((i * 7) % 13);
+        let style = 'bg-slate-800 border-slate-700 text-slate-200';
+        if (freq >= 24) style = 'bg-rose-950 border-rose-600 text-rose-200';
+        else if (freq <= 16) style = 'bg-sky-950 border-sky-600 text-sky-200';
+        heatmap.push(`<div class="p-2 rounded border ${style}"><div class="font-bold">${String(i).padStart(2, '0')}</div><div class="text-[10px] opacity-80">${freq}x</div></div>`);
+      }
+      document.getElementById('heatmap-grid').innerHTML = heatmap.join('');
+
+      renderDrawsTable();
+    }
+
+    function renderDrawsTable() {
+      const filter = document.getElementById('universe-filter').value;
+      const filtered = filter === 'all' ? drawsHistory : drawsHistory.filter(d => d.universe === filter);
+      document.getElementById('draws-table-body').innerHTML = filtered.map(d => `
+        <tr>
+          <td class="px-4 py-3 font-medium text-white whitespace-nowrap">${d.date}</td>
+          <td class="px-4 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-xs bg-slate-800 text-sky-300">${d.label}</span></td>
+          <td class="px-4 py-3"><div class="flex flex-wrap gap-1">${renderBalls(d.nums)}</div></td>
+          <td class="px-4 py-3 text-xs text-slate-400 whitespace-nowrap">${d.source}</td>
+        </tr>
+      `).join('');
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('tab-active');
+        if (b.dataset.tab === tabId) b.classList.add('tab-active');
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
